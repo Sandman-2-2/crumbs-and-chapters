@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crumbs and Chapters</title>
+<meta name="description" content="Spell words from cheese letters and keep the fondue down in this storybook word puzzle.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#8ea4ec"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Crumbs">
+<style>
+@font-face{font-family:Fredoka;src:url(fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{--top:env(safe-area-inset-top,0px);color-scheme:light;--sky1:#8ea4ec;--sky2:#ffd3bd;--sun:#ffdf6b;--far:#8c86c4;--near:#4d6b78;--ink:#1f1b45;--sea:#b8324c;--sand:#f7dcc0;--deep:#2a3f8f;--sharp:#3f6fe0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--near);color:var(--ink);font:500 16px/1.4 Fredoka,"Trebuchet MS",sans-serif;overflow:hidden;display:flex;flex-direction:column;min-height:540px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+h1,h2,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{position:relative;height:calc(clamp(118px,21vh,180px) + var(--top));flex:none;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden;transition:background 1s}
+header>svg{position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:2400/180;translate:-50% 0;max-height:180px}
+.hud{position:relative;max-width:480px;height:100%;margin:auto;padding:calc(10px + var(--top)) 16px 10px}
+h1{font-size:14px;font-weight:600;line-height:1.2}
+#score{font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#goal{font-size:14px}
+.bar{width:110px;height:7px;border-radius:9px;background:#fff7;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:9px;transition:width .4s}
+#say{position:absolute;right:16px;top:calc(10px + var(--top));max-width:min(47%,215px);background:#fffaf0;color:#3b1830;border-radius:16px 16px 4px 16px;padding:7px 12px;font-size:14px;line-height:1.25}
+#pim{position:absolute;right:16px;bottom:8px;width:92px;height:74px;overflow:visible}
+#pim.happy{animation:hop .5s}#pim.worry{animation:shiver .18s infinite alternate}
+@keyframes hop{40%{transform:translateY(-16px) rotate(-5deg)}}
+@keyframes shiver{to{transform:translateX(2px)}}
+@media(max-height:640px){#say{top:calc(6px + var(--top));font-size:13px}#pim{width:72px;height:58px;bottom:2px}#score{font-size:28px}}
+</style>
+<header>
+<svg viewBox="-1200 0 2400 180" aria-hidden="true">
+<circle cy="66" r="62" fill="var(--sun)" opacity=".3"/><circle cy="66" r="44" fill="var(--sun)"/><path d="M14 24A44 44 0 1 1-30 98A52 52 0 0 0 14 24Z" fill="#e89a2c" opacity=".4"/><g fill="#d98a22" opacity=".75"><circle cx="-18" cy="52" r="9"/><circle cx="14" cy="44" r="6"/><circle cx="20" cy="72" r="10"/><circle cx="-8" cy="82" r="5"/></g>
+<path d="M-1200 120Q-900 60-600 118T-180 104T240 112T640 92T1200 120V180H-1200Z" fill="var(--far)"/><path d="M-1200 150Q-800 110-420 150T300 148T1200 140V180H-1200Z" fill="var(--near)"/>
+<g transform="translate(142)"><path d="M-92 138V92h34v46Z" fill="#2f7f86"/><path d="M-92 100h34M-92 108h34" stroke="#f6d58a" stroke-width="3"/><path d="M-98 92v-10h46v10Z" fill="#fff3da"/><path d="M-100 82v-9h50v9Z" fill="#e39a35"/></g>
+<path d="M0 116L-272 180H272Z" fill="#fff6e2"/><path d="M0 124L-236 180M0 131L-206 180M0 124L236 180M0 131L206 180" stroke="#d9bd96" stroke-width="2"/>
+<path d="M0 100Q-10 100-20 104L-292 170l5 10h22L0 121Z" fill="var(--sea)"/><path d="M0 100Q10 100 20 104L292 170l-5 10h-22L0 121Z" fill="var(--sea)"/><path d="M0 100Q10 100 20 104L292 170l-5 10h-22L0 121Z" fill="#0003"/>
+<path d="M-40 116L-250 167M40 116L250 167" stroke="#ffd98a" stroke-width="3" stroke-linecap="round"/><path d="M-14 102Q0 94 14 102V120Q0 112-14 120Z" fill="#ffd98a"/>
+</svg>
+<div class="hud"><h1>Crumbs and Chapters</h1><div id="score" aria-label="Score">0</div><div id="goal"></div><div class="bar"><i id="prog"></i></div>
+<p id="say" aria-live="polite">Waking Fig up…</p>
+<svg id="pim" viewBox="0 0 92 74" role="img" aria-label="Fig, a small mouse in a thimble hat, sitting on a stack of books">
+<path d="M66 50Q92 52 84 34T90 18" fill="none" stroke="#e79a94" stroke-width="3.500" stroke-linecap="round"/>
+<rect x="14" y="64" width="66" height="10" rx="3" fill="#2f7f86"/><rect x="20" y="66" width="60" height="6" fill="#fff3da"/><rect x="20" y="54" width="56" height="10" rx="3" fill="#e39a35"/><rect x="20" y="56" width="50" height="6" fill="#fff3da"/>
+<path d="M34 54Q32 32 50 32T69 54Z" fill="#a98572"/><path d="M60 54Q66 40 58 33Q70 38 69 54Z" fill="#83604f"/><path d="M40 54Q40 42 49 42T57 54Z" fill="#f3dccb"/>
+<path d="M30 20Q22 4 34 5T42 18Z" fill="#a98572"/><path d="M32 17Q28 8 34 9T39 17Z" fill="#f0aaa4"/><path d="M58 18Q60 2 70 8T64 24Z" fill="#83604f"/><path d="M60 18Q62 8 68 11T63 21Z" fill="#f0aaa4"/>
+<path d="M26 32Q30 14 48 14T68 30Q66 42 48 42Q32 42 26 32Z" fill="#b8937f"/><path d="M41 15l2-13h13l3 14q-9-4-18-1Z" fill="#cfd8e4"/><path d="M52 2h4l3 14-5-2Z" fill="#94a3b8"/>
+<g id="eyes"><circle cx="39" cy="26" r="4" fill="#1f1425"/><circle cx="54" cy="26" r="4" fill="#1f1425"/><circle cx="40.500" cy="24.500" r="1.400" fill="#fff"/><circle cx="55.500" cy="24.500" r="1.400" fill="#fff"/></g>
+<ellipse cx="28" cy="32" rx="4" ry="3" fill="#e0606e"/><path d="M32 36q5 4 9 0" fill="none" stroke="#5b3a30" stroke-width="2" stroke-linecap="round"/><path d="M46 33l12-2M46 36l12 2" stroke="#6b4a3d" stroke-width="1.200"/>
+<path d="M33 41q16 8 32-1l1 7q-17 7-33 1Z" fill="#3f6fe0"/><path d="M58 46l8 10-9 1-4-10Z" fill="#2a4fb0"/>
+<path d="M14 54L38 42V56L14 60Z" fill="#ffd34d"/><path d="M14 54L38 42L32 40Z" fill="#fff0a8"/><circle cx="30" cy="52" r="2.800" fill="#d98a22"/><circle cx="22" cy="55" r="1.800" fill="#d98a22"/><ellipse cx="39" cy="49" rx="4" ry="3" fill="#b8937f"/></svg></div>
+</header>
+
+<style>
+main{flex:1;background:var(--near);padding:0;justify-content:center;transition:background 1s;display:flex}
+.wall{flex:1;max-width:540px;padding:16px 12px 12px;display:flex;background:linear-gradient(#0003,#0000 14px),repeating-linear-gradient(90deg,#0000 0 26px,#ffffff38 26px 30px),var(--sand);transition:background 1s}.pool{flex:1;container-type:size;display:grid;place-items:center}
+#board{container-type:inline-size;position:relative;width:min(100cqw,85.7cqh,520px);aspect-ratio:6/7;background:#43264f;border-radius:20px;box-shadow:0 0 0 6px #a8663c,0 8px 0 6px #7a4527;overflow:hidden;touch-action:none}
+.t{z-index:1;position:absolute;left:0;top:0;width:16.6667%;height:14.2857%;padding:0;background:none;touch-action:none;transition:transform .38s cubic-bezier(.4,1.35,.6,1)}
+.t b{position:absolute;inset:4.5%;display:grid;place-items:center;border-radius:24%;background:radial-gradient(circle at 12% 20%,#e0a63c 0 8%,#0000 9%),radial-gradient(circle at 88% 13%,#e0a63c 0 11%,#0000 12%),radial-gradient(circle at 14% 84%,#e0a63c 0 10%,#0000 11%),linear-gradient(160deg,#fff3b8,#ffd768);box-shadow:inset 0 -5px 0 #dd9f35,0 3px 0 #28142f;color:#33172c;font-size:8.4cqw;font-weight:700;line-height:1;transition:scale .12s}
+.t:nth-child(3n) b{background:radial-gradient(circle at 90% 24%,#d97f2c 0 9%,#0000 10%),radial-gradient(circle at 10% 60%,#d97f2c 0 8%,#0000 9%),linear-gradient(160deg,#ffd08a,#ffb254);box-shadow:inset 0 -5px 0 #d47a2a,0 3px 0 #28142f}
+.t:nth-child(4n) b{background:radial-gradient(circle at 16% 14%,#dccdb0 0 10%,#0000 11%),radial-gradient(circle at 84% 18%,#dccdb0 0 6%,#0000 7%),linear-gradient(160deg,#fffdf2,#f3e6c8);box-shadow:inset 0 -5px 0 #cdb88f,0 3px 0 #28142f}
+.t small{position:absolute;right:15%;bottom:13%;font-size:max(9px,3cqw);font-weight:600}
+.t.pearl b{border-radius:8% 16% 16% 8%;color:#fff;background:linear-gradient(90deg,#14565c 0 13%,#f6d58a 13% 17%,#23858c 17%);box-shadow:inset 0 -6px 0 #fff3da,inset 0 -8px 0 #14565c,0 0 0 2px #f6d58a}.t.pearl small{color:#fff;bottom:20%}
+.t.foam b{border-radius:50%;background:radial-gradient(circle,#a3683a 0 3%,#0000 4%) 0 0/33.3% 33.3%,linear-gradient(160deg,#f3cd92,#d99f5b);box-shadow:inset 0 0 0 3px #b87a40,0 0 0 2px #fff3da}
+.t.barn b{border-radius:50%;background:radial-gradient(circle at 32% 24%,#f0899a 0 7%,#0000 24%),linear-gradient(160deg,#b3243f,#74122a);box-shadow:inset 0 -5px 0 #560a1c,0 3px 0 #28142f;color:#ffd9df}
+.t.barn b::before{content:"";position:absolute;inset:9%;border-radius:50%;border:2px dashed #ffb3bf88}
+.t.on b{background:var(--sharp);color:#fff;box-shadow:inset 0 -5px 0 #2848a8,0 3px 0 #28142f;scale:1.08}.t.on small{color:#fff}
+.t.tip b{animation:tip .6s 4 alternate}@keyframes tip{to{scale:1.14;box-shadow:0 0 0 4px #7fa4ff}}
+.t.gone{opacity:0;transition:opacity .18s}
+#water{position:absolute;inset:0;top:auto;height:20%;background:linear-gradient(#ffc02e40,#f0861e52);pointer-events:none;transition:height .7s ease-out;z-index:3}
+#board::before{content:"";position:absolute;inset:auto 0 0;height:var(--lv,20%);background:linear-gradient(#ffbe2e,#ee8420);transition:height .7s ease-out}
+#water::before{content:"";position:absolute;left:0;width:200%;bottom:100%;height:10px;margin-bottom:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10V6Q15-2 30 6T60 6V10Z' fill='%23ffc02e' fill-opacity='.6'/%3E%3Cpath d='M0 6Q15-2 30 6T60 6' fill='none' stroke='%23fff3b8' stroke-width='2'/%3E%3C/svg%3E") 0 0/60px 10px;animation:wave 5s linear infinite}
+@keyframes wave{to{transform:translateX(-60px)}}
+#line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.pop{position:absolute;z-index:5;left:50%;top:40%;translate:-50% 0;font-size:34px;font-weight:700;color:#fff;-webkit-text-stroke:6px #43264f;paint-order:stroke fill;white-space:nowrap;pointer-events:none;animation:pop 1.3s forwards}
+@keyframes pop{0%{scale:.5;opacity:0}20%{scale:1.1;opacity:1}70%{opacity:1}to{transform:translateY(-70px);opacity:0}}
+footer{flex:none;background:var(--near);width:100%;transition:background 1s;color:#3b1830}
+.dock{max-width:500px;margin:auto;padding:14px 12px max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#cast{grid-column:1/-1;height:54px;border-radius:18px;background:#fffaf0;font-size:22px;font-weight:600;color:#6d5560;display:flex;align-items:center;justify-content:center;gap:12px}
+#cast small{font-size:15px}
+#cast.ok{background:var(--deep);color:#fff}
+#cast.no{animation:no .3s}@keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.dock .k{height:46px;border-radius:15px;background:#f7dcc0;font-weight:600}
+.dock .k:disabled{opacity:.4}
+</style>
+<main><div class="wall"><div class="pool"><div id="board"><svg id="line" viewBox="0 0 6 7" aria-hidden="true"><polyline fill="none" stroke="#7fa4ff" stroke-width=".16" stroke-linecap="round" stroke-linejoin="round"/></svg><div id="water"></div></div></div></div></main>
+<footer><div class="dock"><button id="cast">Drag cheese to spell</button><button class="k" id="hint">Ask Fig</button><button class="k" id="stir">Stir</button><button class="k" id="menu">Menu</button></div></footer>
+
+<style>
+dialog{border:0;border-radius:26px;padding:22px 20px;width:min(92vw,420px);max-height:90vh;overflow:auto;background:#fffaf0;color:#3b1830}
+dialog::backdrop{background:#2a1533c0}
+dialog h2{font-size:30px;line-height:1.1;margin-bottom:8px}
+dialog .m{display:block;width:100%;text-align:left;border-radius:16px;padding:10px 14px;margin-top:8px;background:#f6ddb4}
+dialog .m b{display:block;font-size:18px;font-weight:600}
+dialog .m.cur{background:#2a3f8f;color:#fff}
+dialog ul{margin:14px 0;padding-left:20px;font-size:15px}dialog li{margin:5px 0}
+.row{display:flex;gap:8px;margin-top:12px}.row button{flex:1;height:48px;border-radius:15px;background:#f6ddb4;font-weight:600}.row .go{background:#d8405a;color:#fff;background:#b92c49}
+#words{font-size:15px;margin-top:10px;max-height:110px;overflow:auto;overflow-wrap:anywhere}
+</style>
+<dialog id="dm"><h2>Pick your heat</h2><div id="modes"></div>
+<ul><li>Link 3 or more touching cheeses, diagonals too. Lift your finger to play the word, or tap letters and then tap the word bar.</li><li>Long words push the fondue down. Three-letter words let it creep up. At the ceiling, the game ends.</li><li>Letters under the fondue score double.</li><li><b>Books</b> double the word. <b>Crackers</b> soak up extra fondue. <b>Wax</b> cheeses are sealed until you play a word beside them.</li><li>Ask Fig raises the fondue a little. Stir raises it more.</li></ul>
+<p id="best"></p><div class="row"><button id="snd">Sound on</button><button class="go" id="back">Keep playing</button></div></dialog>
+<dialog id="dover"><h2>Fondue flood!</h2><p id="sum"></p><p id="words"></p><div class="row"><button id="om">Change mode</button><button class="go" id="again">Play again</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),C=6,R=7,KEY='pebble-tide-v1';
+const VAL={a:1,e:1,i:1,o:1,u:2,l:1,n:1,r:1,s:1,t:1,d:2,g:2,h:3,c:3,m:3,p:3,b:3,y:3,f:4,w:4,v:5,k:5,x:8,j:8,z:9,qu:9};
+const VOW='eeeeeeeeeeeaaaaaaaaiiiiiiiooooooouuu',CON='ttttttnnnnnnrrrrrrrsssssslllllddddggghhhccccmmmpppbbyyffwwvkkxjz';
+const MODES={calm:['Simmer','Take your time. The fondue moves only when you do.'],storm:['Rolling boil','The fondue rises every second. Spell fast.'],drift:['Cozy','No losing. Just you, Fig and the cheese.']};
+const DROP=n=>[0,0,0,.45,.8,1.25,1.8][n]??2.5;
+const SKIES=[['#8ea4ec','#ffd3bd','#ffdf6b','#8c86c4','#4d6b78','#1f1b45','#b8324c','#f7dcc0'],['#ff9f86','#ffe0a6','#fff0a0','#d97f7c','#7d4a63','#3b1430','#2a6f86','#f3d7d0'],['#7cc9d6','#d9f2e2','#ffe680','#6fae9c','#3f7a5c','#0f3036','#d0652c','#dcebd2'],['#7f86cf','#cdbdf0','#ffe680','#6a62a8','#3d3a70','#17143f','#8a2f6b','#d9d0ee']];
+let S,uid=0,sel=[],drag=false,moved=false,lock=false,dict=null,common=null,pre=null,tip=null,last=0;
+let P={best:{},sound:true};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({P,S}))}catch{}};
+const say=t=>$('say').textContent=t;
+const rnd=s=>s[Math.random()*s.length|0];
+
+/* sound */
+let ac;
+const tone=(f,d=.12,v=.12,at=0)=>{if(!P.sound)return;try{ac??=new AudioContext;if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
+const NOTE=[262,294,330,392,440,523,587,659,784,880];
+const pluck=n=>tone(NOTE[Math.min(n,9)]);
+
+/* cheeses. kinds: pearl = book, foam = cracker, barn = wax */
+const at=(c,r)=>S.tiles.find(t=>t.c===c&&t.r===r);
+const near=(a,b)=>a!==b&&Math.abs(a.c-b.c)<2&&Math.abs(a.r-b.r)<2;
+function letter(){const v=S.tiles.filter(t=>'aeiou'.includes(t.ch)).length/Math.max(8,S.tiles.length);
+ if(Math.random()<(v<.36?.62:v>.46?.2:.41))return rnd(VOW);return Math.random()<.013?'qu':rnd(CON)}
+function kind(){const b=S.tiles.filter(t=>t.k==='barn').length;if(S.cove>1&&b<4&&Math.random()<.05)return'barn';return Math.random()<.035?'foam':''}
+function add(c,r,k){const t={id:++uid,ch:letter(),c,r,k:k??kind()};S.tiles.push(t);return t}
+const wet=t=>R-t.r-.5<S.tide;
+const word=()=>sel.map(t=>t.ch).join('');
+function points(){const w=word();let p=0;for(const t of sel)p+=VAL[t.ch]*(wet(t)?2:1);p*=Math.max(1,w.length-2);for(const t of sel)if(t.k==='pearl')p*=2;return p}
+const goalAt=n=>n*(n+1)*125;
+
+function fresh(mode){S={mode,score:0,tide:1.5,cove:1,words:[],tiles:[],over:false};for(let c=0;c<C;c++)for(let r=0;r<R;r++)add(c,r,'');
+ sel=[];lock=false;paintAll();ensure();save();say(dict?'Drag across touching cheeses to spell a word.':'Fetching the dictionary…')}
+
+/* drawing */
+const els=new Map;
+function paintAll(){els.forEach(e=>e.remove());els.clear();S.tiles.forEach(t=>el(t,false));draw()}
+function el(t,drop){const b=document.createElement('button');b.className='t';b.dataset.id=t.id;b.innerHTML='<b></b><small></small>';
+ if(drop){b.style.transform=`translate(${t.c*100}%,-130%)`}$('board').append(b);els.set(t.id,b);if(drop)b.offsetWidth;return b}
+function draw(){for(const t of S.tiles){const b=els.get(t.id)||el(t,true);b.style.transform=`translate(${t.c*100}%,${t.r*100}%)`;
+  b.className='t '+(t.k||'')+(sel.includes(t)?' on':'')+(tip?.includes(t)?' tip':'');
+  const L=t.ch==='qu'?'Qu':t.ch.toUpperCase();b.firstChild.textContent=L;b.lastChild.textContent=t.k==='barn'?'':VAL[t.ch];
+  b.setAttribute('aria-label',L+(t.k?', '+({barn:'sealed in wax',pearl:'book',foam:'cracker'})[t.k]:'')+(sel.includes(t)?', selected':''))}
+ $('line').firstChild.setAttribute('points',sel.map(t=>`${t.c+.5},${t.r+.5}`).join(' '));
+ const w=word(),ok=w.length>2&&dict?.has(w),c=$('cast');c.classList.toggle('ok',!!ok);
+ c.innerHTML=w?`${w.toUpperCase()}${ok?`<small>play for ${points()}</small>`:''}`:'Drag cheese to spell';hud()}
+function hud(){$('score').textContent=S.score.toLocaleString();const a=goalAt(S.cove-1),b=goalAt(S.cove);
+ $('goal').textContent=`Chapter ${S.cove}, next at ${b.toLocaleString()}`;$('prog').style.width=Math.min(100,(S.score-a)/(b-a)*100)+'%';
+ const lv=Math.max(1,S.tide/R*100)+'%';$('water').style.height=lv;$('board').style.setProperty('--lv',lv);$('pim').classList.toggle('worry',S.tide>5.2&&!S.over&&S.mode!=='drift');
+ $('eyes').setAttribute('transform',S.tide>5.2?'translate(-4 -4) scale(1.13)':'');
+ $('stir').disabled=S.mode!=='drift'&&S.tide+1>=R;$('hint').disabled=!common||(S.mode!=='drift'&&S.tide+.4>=R);
+ const k=SKIES[(S.cove-1)%4];['sky1','sky2','sun','far','near','ink','sea','sand'].forEach((n,i)=>document.documentElement.style.setProperty('--'+n,k[i]))}
+function pop(t,y=40){const p=document.createElement('div');p.className='pop';p.style.top=y+'%';p.textContent=t;$('board').append(p);setTimeout(()=>p.remove(),1300)}
+
+/* choosing letters */
+function pick(t){if(t.k==='barn'){say('That one is sealed in wax. Play a word right beside it.');tone(140);return}
+ tip=null;const i=sel.indexOf(t);
+ if(i>=0)sel.length=i===sel.length-1?i:i+1;
+ else if(!sel.length||near(sel.at(-1),t)){sel.push(t);pluck(sel.length-1)}
+ else{sel=[t];pluck(0)}draw()}
+function hit(e,tight){const b=$('board').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*C,y=(e.clientY-b.top)/b.height*R,c=Math.floor(x),r=Math.floor(y);
+ if(tight&&Math.hypot(x-c-.5,y-r-.5)>.4)return;return at(c,r)}
+let down=null;
+$('board').addEventListener('pointerdown',e=>{if(lock||S.over||!e.isPrimary)return;e.preventDefault();const t=hit(e);if(!t)return;drag=true;moved=false;down=t;try{$('board').setPointerCapture(e.pointerId)}catch{}});
+$('board').addEventListener('pointermove',e=>{if(!drag||lock)return;
+ for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const t=hit(q,true);if(!t)continue;
+  if(!moved){if(t===down)continue;moved=true;tip=null;if(down.k==='barn'){drag=false;pick(down);return}sel=[down];pluck(0)}
+  if(t===sel.at(-1)||t.k==='barn')continue;
+  if(t===sel.at(-2)){sel.pop();draw()}else if(!sel.includes(t)&&near(sel.at(-1),t)){sel.push(t);pluck(sel.length-1);draw()}}});
+$('board').addEventListener('pointerup',()=>{if(!drag)return;drag=false;if(!moved)pick(down);else play()});
+$('board').addEventListener('pointercancel',()=>{drag=false;if(moved)sel=[];draw()});
+$('board').addEventListener('click',e=>{if(e.detail||lock||S.over)return;const b=e.target.closest('.t');if(b)pick(S.tiles.find(t=>t.id==b.dataset.id))});
+$('cast').onclick=()=>{if(sel.length&&!lock)play()};
+
+/* a turn */
+function play(){const w=word();if(!dict){say('One moment, still fetching the dictionary.');sel=[];draw();return}
+ if(w.length<3||!dict.has(w)){if(w.length>2)say(`I don't know "${w}".`);else if(w)say('Words need 3 letters or more.');$('cast').classList.remove('no');$('cast').offsetWidth;$('cast').classList.add('no');tone(150,.2);sel=[];draw();return}
+ lock=true;const p=points(),used=sel,n=w.length;S.score+=p;S.words.push([w,p]);
+ pop('+'+p);[0,2,4,5,7].slice(0,Math.min(5,n-1)).forEach((k,i)=>tone(NOTE[k],.2,.12,i*.07));
+ used.forEach(t=>els.get(t.id)?.classList.add('gone'));$('pim').classList.remove('happy');$('pim').getBoundingClientRect();if(n>4)$('pim').classList.add('happy');
+ const foam=used.filter(t=>t.k==='foam').length;let fr=0;
+ S.tiles.forEach(t=>{if(t.k==='barn'&&used.some(u=>near(u,t))){t.k='';fr++}});
+ const rise=S.mode==='calm'?Math.min(1.25,.75+.08*(S.cove-1)):0;
+ S.tide=Math.max(0,S.tide+rise-DROP(n)-foam*.75);
+ if(S.mode==='drift')S.tide=Math.max(1,Math.min(3,S.tide+.7));
+ say(n>6?`"${w}"! Magnificent. That goes in my book.`:n>4?`"${w}", delicious. Down goes the fondue.`:fr?'Crack! The wax is off.':S.tide>5.2?'Mind my books! Longer words, please.':n===3?'Short words let the fondue creep up.':`"${w}". Nicely nibbled.`);
+ setTimeout(()=>settle(used,n),190)}
+function settle(used,n){used.forEach(t=>{els.get(t.id)?.remove();els.delete(t.id)});S.tiles=S.tiles.filter(t=>!used.includes(t));sel=[];
+ const born=[];for(let c=0;c<C;c++){const col=S.tiles.filter(t=>t.c===c).sort((a,b)=>b.r-a.r);col.forEach((t,i)=>t.r=R-1-i);for(let r=R-1-col.length;r>=0;r--)born.push(add(c,r))}
+ if(n>4)rnd(born).k='pearl';if(n>5){const f=born.find(t=>t.k!=='pearl');if(f)f.k='foam'}
+ if(S.score>=goalAt(S.cove)){while(S.score>=goalAt(S.cove))S.cove++;S.tide=Math.max(0,S.tide-2);pop('Chapter '+S.cove,18);say(S.cove===2?'New chapter! Watch for cheeses sealed in wax.':'A new chapter! The pot is hotter now.');[523,659,784,1046].forEach((f,i)=>tone(f,.3,.12,.3+i*.1))}
+ draw();lock=false;if(S.tide>=R)end();else ensure();save()}
+function end(){S.over=true;S.tide=R;drag=false;sel=[];draw();const b=P.best[S.mode]||0,top=[...S.words].sort((a,b)=>b[1]-a[1]),rec=S.score>b;if(rec)P.best[S.mode]=S.score;save();
+ [392,330,262].forEach((f,i)=>tone(f,.35,.12,i*.18));
+ $('sum').textContent=`${S.score.toLocaleString()} points by chapter ${S.cove}. ${rec?'A new best!':`Your best is ${b.toLocaleString()}.`}${top[0]?` Top word: ${top[0][0]}, ${top[0][1]} points.`:''}`;
+ $('words').textContent=S.words.map(w=>w[0]).join(', ');setTimeout(()=>$('dover').open||$('dover').showModal(),700)}
+
+/* finding words, for hints and stuck boards */
+function find(){let best=null,n=0;const go=(t,w,path)=>{w+=t.ch;if(!pre.has(w)||n>60000)return;n++;path.push(t);
+  if(common.has(w)&&w.length<7&&(!best||w.length>best.w.length))best={w,path:[...path]};
+  for(const u of S.tiles)if(u.k!=='barn'&&near(t,u)&&!path.includes(u))go(u,w,path);path.pop()};
+ for(const t of [...S.tiles].sort(()=>Math.random()-.5)){if(t.k!=='barn')go(t,'',[]);if(best?.w.length>4)break}return best}
+function mix(){const l=S.tiles.map(t=>[t.ch,t.k]).sort(()=>Math.random()-.5);S.tiles.forEach((t,i)=>{[t.ch,t.k]=l[i]})}
+function ensure(){if(!common)return;let g=0,m=false;while(!find()&&g++<30){m=true;mix();if(g>4)S.tiles.forEach(t=>{t.ch=letter();if(t.k==='barn')t.k=''})}if(m){draw();say('No words left, so I gave it a free stir.')}}
+$('hint').onclick=()=>{if(lock||S.over)return;const f=find();if(!f)return;if(S.mode!=='drift')S.tide+=.4;sel=[];tip=f.path;draw();say(`Try "${f.w}".`);save()};
+$('stir').onclick=()=>{if(lock||S.over)return;if(S.mode!=='drift')S.tide+=1;sel=[];tip=null;mix();draw();ensure();say('Round and round they go.');[330,392,330,440].forEach((f,i)=>tone(f,.1,.08,i*.06));save()};
+
+/* menu */
+function menu(){$('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button class="m${k===S.mode?' cur':''}" data-m="${k}"><b>${m[0]}</b>${m[1]}</button>`).join('');
+ const b=Object.entries(P.best);$('best').textContent=b.length?'Best scores: '+b.map(([k,v])=>`${MODES[k][0]} ${v.toLocaleString()}`).join(', '):'';
+ $('snd').textContent=P.sound?'Sound on':'Sound off';$('back').textContent=S.over?'New game':'Keep playing';$('dm').showModal()}
+const bank=()=>{if(S.score>(P.best[S.mode]||0))P.best[S.mode]=S.score};
+$('menu').onclick=menu;$('back').onclick=()=>{$('dm').close();if(S.over)fresh(S.mode)};
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;bank();$('dm').close();fresh(b.dataset.m)};
+$('snd').onclick=()=>{P.sound=!P.sound;$('snd').textContent=P.sound?'Sound on':'Sound off';save();pluck(4)};
+$('again').onclick=()=>{$('dover').close();fresh(S.mode)};$('om').onclick=()=>{$('dover').close();menu()};
+$('dover').addEventListener('cancel',e=>e.preventDefault());
+
+/* storm clock */
+setInterval(()=>{const now=performance.now(),dt=Math.min(.5,(now-last)/1000);last=now;
+ if(!S||S.mode!=='storm'||S.over||lock||!dict||!S.words.length||document.hidden||$('dm').open)return;
+ S.tide+=dt*(.045+.007*(S.cove-1));if(S.tide>=R)end();else hud()},250);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});
+
+/* start */
+async function words(u,cb){const r=await fetch(u);if(!r.ok)throw 0;const n=r.body.getReader(),d=new TextDecoder;let s='',g=0;for(;;){const{done,value}=await n.read();if(done)break;g+=value.length;s+=d.decode(value,{stream:true});cb?.(g)}return JSON.parse(s+d.decode())}
+async function boot(){const o=load();if(o?.P)P={...P,...o.P};
+ if(o?.S?.tiles?.length===C*R&&!o.S.over){S=o.S;uid=Math.max(...S.tiles.map(t=>t.id));paintAll()}else fresh(o?.S?.mode||'calm');
+ try{const c=await words('common.json');common=new Set(c);pre=new Set;for(const w of c)for(let i=1;i<=w.length;i++)pre.add(w.slice(0,i));ensure();hud();
+  dict=new Set(await words('words.json',g=>{if(!sel.length)say(`Fetching the dictionary, ${(g/1e6).toFixed(1)} MB so far`)}));
+  say(S.words.length?'Welcome back! Your cheese is just as you left it.':S.mode==='storm'?'The clock starts after your first word.':'Drag across touching cheeses to spell a word.');draw()
+ }catch{say('The dictionary would not load. Check your connection and reopen the game.')}}
+boot();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.();
+}
+</script>
+</body></html>
