@@ -71,6 +71,8 @@ main{flex:1;min-height:0;background:var(--near);padding:0;justify-content:center
 .t.foam b{border-radius:50%;background:radial-gradient(circle,#a3683a 0 3%,#0000 4%) 0 0/33.3% 33.3%,linear-gradient(160deg,#f3cd92,#d99f5b);box-shadow:inset 0 0 0 3px #b87a40,0 0 0 2px #fff3da}
 .t.barn b{border-radius:50%;background:radial-gradient(circle at 32% 24%,#f0899a 0 7%,#0000 24%),linear-gradient(160deg,#b3243f,#74122a);box-shadow:inset 0 -5px 0 #560a1c,0 3px 0 #28142f;color:#ffd9df}
 .t.barn b::before{content:"";position:absolute;inset:9%;border-radius:50%;border:2px dashed #ffb3bf88}
+.t.ember b{color:#fff;background:radial-gradient(circle at 50% 75%,#fff27a 0 10%,#ff9a1f 32%,#e0341c 62%,#8e1414);box-shadow:inset 0 -5px 0 #6e0c10,0 0 0 3px #ff7a1a;animation:glow .9s ease-in-out infinite alternate}.t.ember small{color:#fff}
+@keyframes glow{to{box-shadow:inset 0 -5px 0 #6e0c10,0 0 0 3px #ffd23e,0 0 14px 4px #ff6a1a}}
 .t.on b{background:var(--sharp);color:#fff;box-shadow:inset 0 -5px 0 #2848a8,0 3px 0 #28142f;scale:1.08}.t.on small{color:#fff}
 .t.tip b{animation:tip .6s 4 alternate}@keyframes tip{to{scale:1.14;box-shadow:0 0 0 4px #7fa4ff}}
 .t.gone{opacity:0;transition:opacity .18s}
@@ -105,7 +107,7 @@ dialog ul{margin:14px 0;padding-left:20px;font-size:15px}dialog li{margin:5px 0}
 #words{font-size:15px;margin-top:10px;max-height:110px;overflow:auto;overflow-wrap:anywhere}
 </style>
 <dialog id="dm"><h2>Pick your heat</h2><div id="modes"></div>
-<ul><li>Link 3 or more touching cheeses, diagonals too. Lift your finger to play the word, or tap letters and then tap the word bar.</li><li>Long words push the fondue down. Three-letter words let it creep up. At the ceiling, the game ends.</li><li>Letters under the fondue score double.</li><li><b>Books</b> double the word. <b>Crackers</b> soak up extra fondue. <b>Wax</b> cheeses are sealed until you play a word beside them.</li><li>Ask Fig raises the fondue a little. Stir raises it more.</li></ul>
+<ul><li>Link 3 or more touching cheeses, diagonals too. Lift your finger to play the word, or tap letters and then tap the word bar.</li><li>Long words push the fondue down. Three-letter words let it creep up. At the ceiling, the game ends.</li><li>Letters under the fondue score double.</li><li><b>Books</b> double the word. <b>Crackers</b> soak up extra fondue. <b>Wax</b> cheeses are sealed until you play a word beside them.</li><li><b>Embers</b> sink one row every turn. If one reaches the fondue it boils over. Use it in a word first for a bonus. Short words and wrong guesses make embers.</li><li>Ask Fig raises the fondue a little. Stir raises it more.</li></ul>
 <p id="best"></p><div class="row"><button id="snd">Sound on</button><button class="go" id="back">Keep playing</button></div></dialog>
 <dialog id="dover"><h2>Fondue flood!</h2><p id="sum"></p><p id="words"></p><div class="row"><button id="om">Change mode</button><button class="go" id="again">Play again</button></div></dialog>
 
@@ -139,7 +141,11 @@ function kind(){const b=S.tiles.filter(t=>t.k==='barn').length;if(S.cove>1&&b<4&
 function add(c,r,k){const t={id:++uid,ch:letter(),c,r,k:k??kind()};S.tiles.push(t);return t}
 const wet=t=>R-t.r-.5<S.tide;
 const word=()=>sel.map(t=>t.ch).join('');
-function points(){const w=word();let p=0;for(const t of sel)p+=VAL[t.ch]*(wet(t)?2:1);p*=Math.max(1,w.length-2);for(const t of sel)if(t.k==='pearl')p*=2;return p}
+function points(){const w=word();let p=0;for(const t of sel)p+=VAL[t.ch]*(wet(t)?2:1);p*=Math.max(1,w.length-2);for(const t of sel)if(t.k==='pearl')p*=2;for(const t of sel)if(t.k==='ember')p=Math.round(p*1.5);return p}
+function sink(){if(S.mode==='drift')return 0;let boil=0;
+ for(const e of S.tiles.filter(t=>t.k==='ember').sort((a,b)=>b.r-a.r)){const u=at(e.c,e.r+1);if(u)[u.r,e.r]=[e.r,u.r];if(wet(e)||e.r===R-1){e.k='';boil++}}
+ if(boil){S.tide+=1.2*boil;pop('Boil over!',58);tone(110,.45,.15);tone(90,.45,.12,.15)}return boil}
+function spark(pool){if(S.mode==='drift'||S.tiles.filter(t=>t.k==='ember').length>=3)return;const c=pool.filter(t=>!t.k&&t.r<2);if(!c.length)return;rnd(c).k='ember';S.embers=(S.embers||0)+1;tone(880,.08,.08);tone(660,.1,.08,.06)}
 const goalAt=n=>n*(n+1)*125;
 
 function fresh(mode){S={mode,score:0,tide:1.5,cove:1,words:[],tiles:[],over:false};for(let c=0;c<C;c++)for(let r=0;r<R;r++)add(c,r,'');
@@ -153,7 +159,7 @@ function el(t,drop){const b=document.createElement('button');b.className='t';b.d
 function draw(){for(const t of S.tiles){const b=els.get(t.id)||el(t,true);b.style.transform=`translate(${t.c*100}%,${t.r*100}%)`;
   b.className='t '+(t.k||'')+(sel.includes(t)?' on':'')+(tip?.includes(t)?' tip':'');
   const L=t.ch==='qu'?'Qu':t.ch.toUpperCase();b.firstChild.textContent=L;b.lastChild.textContent=t.k==='barn'?'':VAL[t.ch];
-  b.setAttribute('aria-label',L+(t.k?', '+({barn:'sealed in wax',pearl:'book',foam:'cracker'})[t.k]:'')+(sel.includes(t)?', selected':''))}
+  b.setAttribute('aria-label',L+(t.k?', '+({barn:'sealed in wax',pearl:'book',foam:'cracker',ember:'ember, sinking'})[t.k]:'')+(sel.includes(t)?', selected':''))}
  $('line').firstChild.setAttribute('points',sel.map(t=>`${t.c+.5},${t.r+.5}`).join(' '));
  const w=word(),ok=w.length>2&&dict?.has(w),c=$('cast');c.classList.toggle('ok',!!ok);
  c.innerHTML=w?`${w.toUpperCase()}${ok?`<small>play for ${points()}</small>`:''}`:'Drag cheese to spell';hud()}
@@ -187,7 +193,7 @@ $('cast').onclick=()=>{if(sel.length&&!lock)play()};
 
 /* a turn */
 function play(){const w=word();if(!dict){say('One moment, still fetching the dictionary.');sel=[];draw();return}
- if(w.length<3||!dict.has(w)){if(w.length>2)say(`I don't know "${w}".`);else if(w)say('Words need 3 letters or more.');$('cast').classList.remove('no');$('cast').offsetWidth;$('cast').classList.add('no');tone(150,.2);sel=[];draw();return}
+ if(w.length<3||!dict.has(w)){if(w.length>2)say(`I don't know "${w}".`);else if(w)say('Words need 3 letters or more.');$('cast').classList.remove('no');$('cast').offsetWidth;$('cast').classList.add('no');tone(150,.2);sel=[];if(w.length>2&&S.mode!=='drift'){S.miss=(S.miss||0)+1;const b=sink();if(S.miss%2===0)spark(S.tiles);if(b)say('An ember hit the fondue and it boiled over!');else if(S.miss%2===0)say('Too many guesses. Something is smoking…');if(S.tide>=R){end();return}save()}draw();return}
  lock=true;const p=points(),used=sel,n=w.length;S.score+=p;S.words.push([w,p]);
  pop('+'+p);[0,2,4,5,7].slice(0,Math.min(5,n-1)).forEach((k,i)=>tone(NOTE[k],.2,.12,i*.07));
  used.forEach(t=>els.get(t.id)?.classList.add('gone'));$('pim').classList.remove('happy');$('pim').getBoundingClientRect();if(n>4)$('pim').classList.add('happy');
@@ -200,6 +206,8 @@ function play(){const w=word();if(!dict){say('One moment, still fetching the dic
  setTimeout(()=>settle(used,n),190)}
 function settle(used,n){used.forEach(t=>{els.get(t.id)?.remove();els.delete(t.id)});S.tiles=S.tiles.filter(t=>!used.includes(t));sel=[];
  const born=[];for(let c=0;c<C;c++){const col=S.tiles.filter(t=>t.c===c).sort((a,b)=>b.r-a.r);col.forEach((t,i)=>t.r=R-1-i);for(let r=R-1-col.length;r>=0;r--)born.push(add(c,r))}
+ const boil=sink();const heat=(n===3?.45:n===4?.2:0)+(n<5?.05*(S.cove-1):0);if(Math.random()<heat){const first=!S.embers;spark(born);if(first&&S.embers)say('Careful, an ember! Use it in a word before it sinks into the fondue.')}
+ if(boil)say('An ember hit the fondue and it boiled over!');
  if(n>4)rnd(born).k='pearl';if(n>5){const f=born.find(t=>t.k!=='pearl');if(f)f.k='foam'}
  if(S.score>=goalAt(S.cove)){while(S.score>=goalAt(S.cove))S.cove++;S.tide=Math.max(0,S.tide-2);pop('Chapter '+S.cove,18);say(S.cove===2?'New chapter! Watch for cheeses sealed in wax.':'A new chapter! The pot is hotter now.');[523,659,784,1046].forEach((f,i)=>tone(f,.3,.12,.3+i*.1))}
  draw();lock=false;if(S.tide>=R)end();else ensure();save()}
